@@ -24,7 +24,17 @@ Chrysalis is, and will always be, **free** to use. But if you want to say thank 
 
 ---
 
-## 📣 Release Announcement — v1.3.0
+## 📣 Release Announcement — v1.3.1
+
+**Fixed: manual investment accounts that track holdings now sync the right balance.** For
+Monarch investment accounts set to **Track holdings manually**, Chrysalis could send an old,
+stale balance instead of the holdings total Monarch shows. It now syncs the same balance you
+see in Monarch. _(#31)_
+
+<details>
+<summary><strong>Previous release — v1.3.0</strong></summary>
+
+<br>
 
 **ProjectionLab's new plugin API is now supported.** The new API is on ProjectionLab Early
 Access (`ea.projectionlab.com`) today and will move to Production (`app.projectionlab.com`)
@@ -62,6 +72,8 @@ for the loan. See [Assets and loans with ProjectionLab's new API](#assets-and-lo
   update ProjectionLab with no tab open didn't work reliably, so it's gone.
 - **Scheduled auto-sync is removed.** It depended on that fallback. Sync with **Sync Now**
   instead.
+
+</details>
 
 <details>
 <summary><strong>Previous release — v1.2.0-2</strong></summary>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chrysalis: Monarch to ProjectionLab Sync",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Sync Monarch Money balances to ProjectionLab with one click.",
   "permissions": ["storage", "activeTab", "scripting", "tabs"],
   "host_permissions": [
