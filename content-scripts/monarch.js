@@ -9,6 +9,41 @@
 // redeclare these constants, and it stops early while an earlier copy is still connected to the
 // extension, so only one copy ever answers messages.
 (() => {
+  // Balance helpers come first and touch no browser APIs, so tests can load them under Node.
+  function parseOptionalBalance(value) {
+    if (value == null) return null;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    const s = String(value)
+      .replace(/[,$]/g, '')
+      .replace(/[−–—]/g, '-')
+      .trim();
+    const match = s.match(/-?\d+(?:\.\d+)?/);
+    if (!match) return null;
+    const n = Number(match[0]);
+    if (!Number.isFinite(n)) return null;
+    return /^\(.*\)$/.test(s) ? -Math.abs(n) : n;
+  }
+
+  function accountBalance(node) {
+    const current = parseOptionalBalance(node?.currentBalance);
+    const display = parseOptionalBalance(node?.displayBalance);
+    // Manual investment accounts set to "Track holdings manually": currentBalance can be a
+    // stale value Monarch no longer updates, while displayBalance is the holdings total the
+    // app shows (issue #31).
+    if (node?.manualInvestmentsTrackingMethod === 'holdings' && display != null) return display;
+    if (current == null) return display == null ? 0 : display;
+    // Some Monarch account types can report currentBalance as zero while
+    // displayBalance is the USD value shown in the app.
+    if (current === 0 && display != null && display !== 0) return display;
+    return current;
+  }
+
+  // Under Node (tests), export the helpers and stop: the rest needs the browser.
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { parseOptionalBalance, accountBalance };
+    return;
+  }
+
   const loaded = globalThis.__chrysalisMonarchScript;
   if (loaded && loaded.isConnected()) return;
   globalThis.__chrysalisMonarchScript = {
@@ -112,35 +147,12 @@
       displayName
       currentBalance
       displayBalance
+      manualInvestmentsTrackingMethod
       type { name }
       isHidden
     }
   }
   `;
-
-  function parseOptionalBalance(value) {
-    if (value == null) return null;
-    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-    const s = String(value)
-      .replace(/[,$]/g, '')
-      .replace(/[−–—]/g, '-')
-      .trim();
-    const match = s.match(/-?\d+(?:\.\d+)?/);
-    if (!match) return null;
-    const n = Number(match[0]);
-    if (!Number.isFinite(n)) return null;
-    return /^\(.*\)$/.test(s) ? -Math.abs(n) : n;
-  }
-
-  function accountBalance(node) {
-    const current = parseOptionalBalance(node?.currentBalance);
-    const display = parseOptionalBalance(node?.displayBalance);
-    if (current == null) return display == null ? 0 : display;
-    // Some Monarch account types can report currentBalance as zero while
-    // displayBalance is the USD value shown in the app.
-    if (current === 0 && display != null && display !== 0) return display;
-    return current;
-  }
 
   function describeValue(val) {
     if (val == null) return 'null';
